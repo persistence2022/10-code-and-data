@@ -1,0 +1,3 @@
+change,records,queries,observed_grid_queries,observed_grid_records,certified_grid_queries,certified_grid_records,certified_continuous_location_queries,certified_continuous_location_records
+rotation,56,224,224,56,200,41,0,0
+refinement,56,224,224,56,116,15,38,1

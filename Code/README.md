@@ -78,6 +78,23 @@ Summarize either run in Python.
 
 The Axis and hybrid tables each have 560 rows. These include 112 original-grid evaluations and 224 for each change of query. The two exponents and two settings are repeated calculations for each record. The nested comparison gives discrepancies at the original nodes. The outcomes table separates observed errors from bounds, and resolution_effects.csv separates angles and exponents. An observed maximum uses a relative deficit no greater than 1e-10.
 
+## Spatial screening and precomputed directions
+
+Run the following command from the assembled working directory after the query tables are available.
+
+    python assessment/spatial_decisions.py
+
+For scenario A, this calculation weights each record by its occurrence count and duration. It uses the cubic selection for each packet and evaluates fifth-power demand at all 5,376 points. The six start-up and shutdown records contribute their complete fields. In assessment/exposure_points.csv, reference identifies points at or above 95% of the peak. The guaranteed and possible columns give membership under the aggregate intervals. The bound columns give the largest deficit allowed at that point in percent. The file exposure_member_peaks.csv lists the reference maximum on each member with a point within 5% of the peak (Table 4).
+
+The query_records.csv table counts passes for each record over two settings and two exponents, separately for rotation and refinement. The record totals in query_record_totals.csv require all four comparisons to pass. Grid tests combine the field and location criteria. The continuous test applies to the location deficit alone.
+
+For the planned orientations in Section S21, run the following commands in MATLAB from the assembled working directory.
+
+    addpath(fullfile(pwd,'query_blocks'));
+    measure_planned_fields(pwd,fullfile(pwd,'query_blocks'));
+
+Pass true as a third argument to use the compiled SpatialCycles.dll described above. The calculation stores the complete two-exponent fields in a separate uncompressed MAT file with metadata for each direction. The agreed order is 0°, 22.5° and 45°. The file query_blocks/planned_direction_costs.csv reports the serialized byte counts and the cost of a single Axis packet for each record, including the original within-block basis allocation. The comparison excludes computation and transfer time.
+
 ## Repeat the grouped analysis
 
 Use a separate destination that does not yet exist. A full run requires additional storage and computing time. Parallel Computing Toolbox supports process workers. Regenerating the commercial solver outputs also requires Abaqus.

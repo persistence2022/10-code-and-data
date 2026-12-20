@@ -9,12 +9,15 @@ Download the current repository or clone the main branch. Run the following comm
     python Code/download_data.py
     python Code/assemble.py ../fatigue_run
 
-The repository contains the programs, file index, plotting inputs, cost analyses and the 56-record receiver study. The first command downloads the 91 parts of the [original histories and numerical archive](https://github.com/persistence2022/10-code-and-data/releases/tag/research-data), restores the other files under Data and checks all digests. Keep the files from the main branch together with the extracted data. To reuse previously downloaded parts, pass their folder as an argument to Code/download_data.py.
+The repository contains the programs, file index, plotting inputs, cost comparisons and the 56-record receiver study. The first command downloads the 91 parts of the [original histories and numerical archive](https://github.com/persistence2022/10-code-and-data/releases/tag/research-data), restores the other files under Data and checks all digests. Keep the files from the main branch together with the extracted data. To reuse previously downloaded parts, pass their folder as an argument to Code/download_data.py.
 
-The second command verifies all 4,386 indexed files and creates an independent working tree. Allow about 21 GB of free space. The [reproduction guide](Code/README.md) lists software, input conventions and commands for each analysis.
+The second command verifies all 4,393 indexed files and creates an independent working tree. Allow about 21 GB of free space. The [reproduction guide](Code/README.md) lists software, input conventions and commands for each analysis.
 
 ## Interpretation of the numerical tables
 
+- Data/assessment/exposure_member_peaks.csv gives the four members within 5% of the exposure-weighted fifth-power peak in the full histories (Table 4). At the cubic ranks, the J+ intervals guarantee near-peak points on members 7 and 42. Data/assessment/exposure_points.csv gives all 5,376 points and the two membership tests.
+- Data/assessment/query_record_totals.csv requires a record to pass at both settings and both exponents. The original Axis packets meet both grid bounds in all four comparisons for 41 of 56 records after rotation and 15 after grid refinement.
+- Data/query_blocks/planned_direction_costs.csv compares measured bytes for three precomputed pairs of demand fields and one reusable Axis packet per record. See Section S21 for the distinction between directions specified before and after transmission.
 - Data/assessment/location_costs.csv compares direct location testing with a sufficient field-only condition for cubic demand.
 - Data/assessment/dual_tolerance_totals.csv and dual_tolerance_intervals.csv compare four summaries under simultaneous cubic and fifth-power requirements.
 - Data/query_blocks contains the 56 records used for changed load directions and angular grids. Each type of change gives 224 evaluations across two settings and two exponents. Data/query contains the three representative examples and the 336-record transmission comparison.
