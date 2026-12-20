@@ -1,0 +1,59 @@
+function append_modal_participation()
+here=fileparts(mfilename('fullpath'));
+names={'paper_tower_baseline_2p0m','paper_tower_baseline_1p0m'};
+for j=1:numel(names)
+    out=fullfile(here,'results',names{j});saved=load(fullfile(out,'whole_tower_result.mat'),'result');
+    r=saved.result;model=r.Model;n=numel(model.nodes);nm=size(r.Modes,2);nd=size(r.M,1);
+    xyz=zeros(n,3);for i=1:n,xyz(i,:)=reshape(model.nodes(i).xyz,1,3);end
+    influence=zeros(nd,4);
+    for k=1:3,influence(k:6:6*n,k)=1;end
+    for i=1:n
+        influence(6*(i-1)+(1:3),4)=[-xyz(i,2);xyz(i,1);0];
+        influence(6*i,4)=1;
+    end
+    for e=1:numel(model.elements)
+        ec=r.ElementCache{e};nds=ec.Nodes;
+        physical=[influence(6*(nds(1)-1)+(1:6),4);influence(6*(nds(2)-1)+(1:6),4)];
+        local=blkdiag(ec.R,ec.R,ec.R,ec.R)*physical;
+        for k=1:numel(ec.Release)
+            influence(ec.Dofs(14+k),4)=local(ec.Release(k));
+        end
+    end
+    denominator=diag(influence.'*r.M*influence).';
+    modalMass=diag(r.Modes.'*r.M*r.Modes);
+    assert(max(abs(modalMass-1))<1e-9);
+    gamma=r.Modes.'*r.M*influence;effective=gamma.^2;
+    ratio=effective./denominator;cumulative=cumsum(ratio,1);
+    hub=find(string({model.nodes.component})=="hub");assert(numel(hub)==1);
+    hubShape=r.Modes(6*(hub-1)+(1:6),:).';
+    maxU=zeros(nm,1);maxUR=zeros(nm,1);
+    for k=1:nm
+        shape=reshape(r.Modes(1:6*n,k),6,[]).';
+        maxU(k)=max(vecnorm(shape(:,1:3),2,2));maxUR(k)=max(vecnorm(shape(:,4:6),2,2));
+    end
+    summary=table((1:nm).',r.ModalSummary.Frequency_Hz,modalMass, ...
+        gamma(:,1),gamma(:,2),gamma(:,3),effective(:,1),effective(:,2),effective(:,3), ...
+        ratio(:,1),ratio(:,2),ratio(:,3),cumulative(:,1),cumulative(:,2),cumulative(:,3), ...
+        gamma(:,4),effective(:,4),ratio(:,4),cumulative(:,4), ...
+        hubShape(:,1),hubShape(:,2),hubShape(:,3),hubShape(:,4),hubShape(:,5),hubShape(:,6),maxU,maxUR, ...
+        'VariableNames',{'Mode','Frequency_Hz','GeneralizedMass','GammaX','GammaY','GammaZ', ...
+        'EffectiveMassX_kg','EffectiveMassY_kg','EffectiveMassZ_kg', ...
+        'MassRatioX','MassRatioY','MassRatioZ','CumulativeMassRatioX','CumulativeMassRatioY','CumulativeMassRatioZ', ...
+        'GammaRZ','EffectiveInertiaRZ_kgm2','InertiaRatioRZ','CumulativeInertiaRatioRZ', ...
+        'HubU1','HubU2','HubU3','HubUR1','HubUR2','HubUR3','MaxNodeTranslation','MaxNodeRotation'});
+    writetable(summary,fullfile(out,'modal_participation.csv'));
+    definitions=struct('TranslationFormula','Gamma=phi''*M*r; Meff=Gamma^2; ratio=Meff/(r''*M*r)', ...
+        'XInfluence','All physical U1=1, all other coordinates including internal DOFs=0', ...
+        'YInfluence','All physical U2=1, all other coordinates including internal DOFs=0', ...
+        'ZInfluence','All physical U3=1, all other coordinates including internal DOFs=0', ...
+        'RZInfluence','At each physical node u=(-y,x,0), rotation=(0,0,1); local released coordinates follow this rigid rotation; axial gradients=0', ...
+        'DenominatorMassX_kg',denominator(1),'DenominatorMassY_kg',denominator(2), ...
+        'DenominatorMassZ_kg',denominator(3),'DenominatorInertiaRZ_kgm2',denominator(4), ...
+        'HubNode',model.nodes(hub).id,'Normalization','Unit generalized mass; amplitudes are not forced vibration response', ...
+        'InputSHA256',r.Metadata.InputSHA256);
+    fid=fopen(fullfile(out,'modal_participation_definitions.json'),'w','n','UTF-8');
+    assert(fid>=0);fprintf(fid,'%s',jsonencode(definitions,'PrettyPrint',true));fclose(fid);
+    fprintf('\n%s\n',names{j});disp(summary(1:min(6,nm), ...
+        {'Mode','Frequency_Hz','MassRatioX','MassRatioY','MassRatioZ','InertiaRatioRZ','HubUR3'}));
+end
+end
