@@ -53,9 +53,30 @@ Run the following in MATLAB from the same working directory. The comparisons use
     run_receiver_queries(fullfile(pwd,'project'),fullfile(pwd,'query'));
     run_hybrid_queries(fullfile(pwd,'project'),fullfile(pwd,'query'));
 
-The default mechanical calculations call MATLAB rainflow. On Windows, SpatialCycles.cs supplies an optional independent stack implementation. Compile it as SpatialCycles.dll in mechanics with a .NET Framework C# compiler and use check_mechanics(pwd,false,true) and check_joint(pwd,true) to repeat the accelerated counts. MidpointCheck compares the resulting fields with the stored MATLAB reference. The query examples use the three complete records in the angular and orientation checks. For the angular queries, MATLAB interpft interpolates periodic demands or the residual relative to the five-history field separately at each end. Add the residual to the new five-history field before clipping the sum to zero from below. Preserve the initial values at the original angles. Summarize both sets of queries with the following command.
+The default mechanical calculations call MATLAB rainflow. On Windows, SpatialCycles.cs supplies an optional independent stack implementation. Compile it as SpatialCycles.dll in mechanics with a .NET Framework C# compiler and use check_mechanics(pwd,false,true) and check_joint(pwd,true) to repeat the accelerated counts. MidpointCheck compares the resulting fields with the stored MATLAB reference. The query directory contains the three representative records used to illustrate the angular and orientation comparisons. The 56-record results in Table S26 come from the block comparisons below. For the angular queries, MATLAB interpft interpolates periodic demands or the residual relative to the five-history field separately at each end. Add the residual to the new five-history field before clipping the sum to zero from below. Preserve the initial values at the original angles. Summarize both sets of queries with the following command.
 
     python query/summarize_queries.py project query
+
+## Reevaluate directions and angular grids for 56 records
+
+After assembly, run the following in MATLAB from the working directory. This calculation reads the original 54-channel histories and recomputes the full reference, Axis prediction and bounds, and five-history estimates for all 56 records. It retains the response-POD basis of each held-out fold and the original cubic Axis rank.
+
+    addpath(fullfile(pwd,'query_blocks'));
+    run_block_queries(pwd,fullfile(pwd,'query_blocks'));
+
+The default uses MATLAB rainflow. To reproduce the accelerated counts on Windows, compile mechanics/SpatialCycles.cs in the working directory with the .NET Framework compiler. In PowerShell use the following command.
+
+    & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /t:library /optimize+ /out:mechanics\SpatialCycles.dll mechanics\SpatialCycles.cs
+
+Then use the accelerated option in MATLAB. Arguments 3 and 4 specify the one-based subset index and number of subsets. The values 1 and 1 cover every record.
+
+    run_block_queries(pwd,fullfile(pwd,'query_blocks'),1,1,true);
+
+Summarize either run in Python.
+
+    python query_blocks/summarize_blocks.py
+
+The Axis and hybrid tables each have 560 rows. These include 112 original-grid evaluations and 224 for each change of query. The two exponents and two settings are repeated calculations for each record. The nested comparison gives discrepancies at the original nodes. The outcomes table separates observed errors from bounds, and resolution_effects.csv separates angles and exponents. An observed maximum uses a relative deficit no greater than 1e-10.
 
 ## Repeat the grouped analysis
 
@@ -91,16 +112,27 @@ The program reads the held-out rank grids in project/analysis/results/evaluation
 
 All changes subtract Axis from J+. Packet ratios use the corresponding full packet for each record. The change in total bytes as a percentage uses the Axis total as denominator. Quantiles select the first value whose cumulative weight reaches the stated probability. The change in medians and the median of paired differences are distinct statistics. The bootstrap uses 10,000 paired draws from 9 normal, 5 fault and 3 parked blocks with replacement within each family. Fitted models are held fixed. Blocks are sorted by family and numerical wind speed. The random generator is NumPy default_rng with seed 2701. Percentile endpoints use linear interpolation.
 
+## Evaluate the cost of locating a peak
+
+Run these commands in the assembled working directory.
+
+    python assessment/location_costs.py
+    python assessment/dual_tolerance.py
+
+For cubic demand with multistation response-POD and Axis, location_ranks.csv and location_costs.csv compare three stopping rules on the same ascending rank grid. The field-only limits are 5% and 2.5%. The direct rule tests field and location bounds at 5% each. The saving relative to the sufficient 2.5% field rule uses that rule's total bytes as denominator.
+
+For both exponents, dual_tolerance_selections.csv gives the first common rank meeting all four bounds. The totals compare each summary with Axis under the same tolerance, at 1%, 2%, 5% and 10%. Family and nonparked subsets retain the fitted bases, anchors and allocated bytes. The intervals are marginal paired percentiles using the same 10,000 stratified draws for every tolerance. The record-level comparisons share the inputs in the preceding section.
+
 ## Reconstruct the data directory
 
-A local package containing Code and the complete Data directory needs no download. A checkout of the GitHub repository includes the programs, small plotting tables and file index. For the complete data, run the command below from the repository root using Python 3.12 with a short path and about 15 GB of free space. An optional argument specifies a cache outside the working tree. The script resumes from verified parts, combines all 91 parts, extracts the original files and checks the file index. It preserves files already present.
+A local package containing Code and the complete Data directory needs no download. A checkout of the GitHub repository includes the programs, plotting inputs, analysis tables for selection costs and changed queries, and the file index. For the complete data, run the command below from the repository root using Python 3.12 with a short path and about 15 GB of free space. An optional argument specifies a cache outside the working tree. The script resumes from verified parts, combines all 91 parts, extracts the original files and checks the file index. It preserves files already present.
 
     python Code/download_data.py
 
-Alternatively, save all Data.zip.001 through Data.zip.091 files from the research-data release to one folder, then supply that folder as the cache argument. Extracting the first part with 7-Zip also restores the Data subtree. Keep Data/checksums.csv and Data/figure_inputs from the repository. The Code and Data trees together contain the inputs for all calculations.
+Alternatively, save all Data.zip.001 through Data.zip.091 files from the research-data release to one folder, then supply that folder as the cache argument. Extracting the first part with 7-Zip also restores the Data subtree. Keep all files supplied in the repository, including the index and small tables under Data, when unpacking the archive. The Code and Data trees together contain the inputs for all calculations.
 
 ## Locate the plotted values
 
-For Figure 1(a), Data/figure_inputs/section_moment_excerpt_121points.csv contains every fifth value from the first 601 samples in columns 2, 26 and 50 of the normal-operation record 1.2d0v12_s5. Each excerpt is centred and divided by its maximum absolute deviation. The retained histories and intervals in the workflow illustrate the processing steps.
+For Figure 1(a), Data/figure_inputs/section_moment_excerpt_121points.csv contains every fifth value from the first 601 samples in columns 2, 26 and 50 of the normal-operation record 1.2d0v12_s5. Each excerpt is centered and divided by its maximum absolute deviation. The retained histories and intervals in the workflow illustrate the processing steps.
 
 Use project/extensions/exact_sets/results/F08_spatial_certificates_data_members.csv and the corresponding points table for Figure 6 and the graphical abstract after assembly. The tables in project/analysis/figures_formal/results/evaluation with the same names apply the conservative global threshold. Figure 7 uses the paired block bootstrap intervals. Figure S9(e) takes the numerical root margins for response_POD with joint8_anchor16 at exponent three from test_metrics.csv. The three other tables in Data/figure_inputs supply cycle counts, ideal screening speedup and paired encoder timings for Figure S10.

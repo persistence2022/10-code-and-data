@@ -1,0 +1,4 @@
+rule,records,blocks,bytes,max_field_pct,max_location_pct,records_location_above_5pct,lower_rank_than_direct,higher_rank_than_direct,direct_saving_pct
+field_5,336,17,194875632,4.9876286209905,9.11593845147306,74,74,0,-5.944000222665089
+field_2.5,336,17,250230384,2.49693843277607,3.53833583433976,0,0,241,17.492417707355635
+field_and_location_5,336,17,206459040,4.9876286209905,4.99888768410467,0,0,0,0.0
