@@ -1,0 +1,5 @@
+points,boxes,subsets_per_box,tolerances,subset_cases
+1,6,1,4,24
+2,36,3,4,432
+3,216,7,4,6048
+4,1296,15,4,77760

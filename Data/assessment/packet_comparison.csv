@@ -1,0 +1,5 @@
+summary,axis_rank_records,axis_rank_groups,axis_rank_bytes,anchored_rank_records,anchored_rank_groups,anchored_rank_bytes,own_rank_records,own_rank_groups,own_rank_bytes,at_anchored_dual_rank_bytes,dual_rank_bytes,point_pass,point_and_field_pass,end_pass,end_and_field_pass,member_pass,member_and_field_pass
+axis,248,47,206459040,226,36,199836880,248,47,206459040,216295728,225336368,261,248,293,260,293,260
+joint8,287,64,207931872,264,51,201317008,171,23,185951328,217756080,215332552,240,171,275,183,275,183
+axis_anchor16,272,63,207004704,254,54,200382544,254,54,200382544,216841392,216841392,279,254,310,262,310,262
+joint8_anchor16,301,76,208477536,289,67,201862672,149,20,175481064,218301744,208487232,258,149,296,158,296,158

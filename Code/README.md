@@ -88,6 +88,20 @@ For scenario A, this calculation weights each record by its occurrence count and
 
 The query_records.csv table counts passes for each record over two settings and two exponents, separately for rotation and refinement. The record totals in query_record_totals.csv require all four comparisons to pass. Grid tests combine the field and location criteria. The continuous test applies to the location deficit alone.
 
+## Choosing a point, a member end or a member
+
+Run the following command in the assembled directory with the archived multistation response-POD fields and assessment/dual_tolerance_totals.csv.
+
+    python assessment/location_scales.py
+
+The following tables use the 12-angle grid. A location passes when its maximum sampled demand reaches at least 95% of the global sampled maximum for every field in the interval box. The selected point maximizes the prediction. Its end contains 12 points and its member contains 24. Each index starts at 1.
+
+- assessment/location_scales.csv gives the fifth-power tests for all four packets at their own cubic ranks for each of 336 records. A fixed point passes for every field at the same angle. An end can pass with a different qualifying angle in each field. The lower and rival_upper values are in MPa to the fifth power per second. The fixed columns refer to the cubic rank selected by Axis + 16. The field_pass column tests the 5% field bound at the packet’s own cubic rank. Observed losses compare the maximum full-history demand in the indicated set with the full-history peak.
+- assessment/packet_comparison.csv counts groups passing both fifth-power bounds at fixed cubic Axis ranks and at each packet's own cubic ranks. Byte totals include the allocated basis costs across 336 records. The dual ranks meet both 5% bounds for both exponents. The anchored rank columns use the Axis + 16 ranks throughout. The last six columns count individual records at each packet's own cubic ranks.
+- assessment/packet_exposure.csv gives scenario A fifth-power results for each packet at its own cubic ranks and for each block omission. The six exact histories remain in every sum. A blank set contains no points. The continuous candidate lists retain a member if its largest sampled upper endpoint times the angular factor in Eq. (13) reaches 95% of the largest sampled lower endpoint on the tower. The full column uses the exact sampled field as both endpoints. These lists are conservative. The continuous bounds refer to the four sampled points in Table 4.
+- assessment/anchor_coverage.csv lists the training-selected anchors in order. Each share is the percentage of the total exposure-weighted fifth-power demand at the stated point contributed by that block, including the six exact records in the denominator.
+- assessment/subset_boxes.csv gives the sizes of the finite enumeration in Section S4. The program compares the two subset tests with all corner fields of each box.
+
 ## Stability of the assessment locations and coverage of three orientations
 
 Run the following command from the assembled directory after the selected fields, rotation tests and planned field sizes are available.
