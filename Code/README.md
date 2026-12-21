@@ -88,6 +88,16 @@ For scenario A, this calculation weights each record by its occurrence count and
 
 The query_records.csv table counts passes for each record over two settings and two exponents, separately for rotation and refinement. The record totals in query_record_totals.csv require all four comparisons to pass. Grid tests combine the field and location criteria. The continuous test applies to the location deficit alone.
 
+## Stability of the assessment locations and coverage of three orientations
+
+Run the following command from the assembled directory after the selected fields, rotation tests and planned field sizes are available.
+
+    python assessment/screening_sensitivity.py
+
+The calculation uses the archived multistation response-POD fields. In assessment/exposure_omissions.csv the first row includes all 342 records. Each remaining row drops one evaluation block, keeps the six exact histories and holds the fitted bases, J+ cubic ranks and relative occurrence-duration weights fixed. The fifth-power aggregate uses the 12-angle grid. Summing unnormalized weights gives the same sets and relative deficits because the common scale cancels. Point and member identifiers start at 1. Each member has 24 points. A blank guaranteed_points cell denotes an empty set. The bound and loss columns report the interval bound and the full-history deficit at the indicated point, in percent.
+
+In assessment/direction_coverage.csv the original, rot22_5 and rot45 columns indicate whether the original cubic Axis packet meets both 5% grid bounds for both exponents at that orientation. The both_rotations column requires the last two tests and all_three requires all three. The extra_pairs column counts one additional pair of complete fields for each orientation failing any bound. The calculation uses the record-specific sizes in query_blocks/planned_direction_costs.csv and assumes the sender retains the histories. The axis_plus_fields_bytes column includes the original basis share and any such extra fields. The planned_bytes column covers all three pairs sent directly. Both totals exclude control messages, network overhead and execution time.
+
 For the planned orientations in Section S21, run the following commands in MATLAB from the assembled working directory.
 
     addpath(fullfile(pwd,'query_blocks'));
